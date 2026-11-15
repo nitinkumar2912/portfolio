@@ -117,7 +117,7 @@
   }
 
   .primaryLink {
-    color: var(--black);
+    color: var(--background);
     background: var(--primary);
 
     &:hover {
