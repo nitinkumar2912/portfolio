@@ -1,22 +1,10 @@
-import { Button } from '~/components/button';
-import { DecoderText } from '~/components/decoder-text';
-import { Divider } from '~/components/divider';
-import { Footer } from '~/components/footer';
-import { Heading } from '~/components/heading';
-import { Icon } from '~/components/icon';
-import { Input } from '~/components/input';
-import { Section } from '~/components/section';
-import { Text } from '~/components/text';
-import { tokens } from '~/components/theme-provider/theme';
-import { Transition } from '~/components/transition';
-import { useFormInput } from '~/hooks';
-import { useRef } from 'react';
-import { cssProps, msToNum, numToMs } from '~/utils/style';
-import { baseMeta } from '~/utils/meta';
-import config from '~/config.json';
 import { Form, useActionData, useNavigation } from '@remix-run/react';
-import styles from './contact.module.css';
+import config from '~/config.json';
+import { useFormInput } from '~/hooks';
+import { ActionLink, Shell, UiIcon, ui } from '~/layouts/shell';
+import { baseMeta } from '~/utils/meta';
 import { MAX_EMAIL_LENGTH, MAX_MESSAGE_LENGTH, MAX_NAME_LENGTH } from './constants';
+import styles from './contact.module.css';
 
 export const meta = () => {
   return baseMeta({
@@ -26,172 +14,128 @@ export const meta = () => {
   });
 };
 
+function Field({ label, name, field, serverError, multiline, optional, ...rest }) {
+  const { error: inputError, ...inputProps } = field;
+  const error = inputError || serverError;
+  const Control = multiline ? 'textarea' : 'input';
+
+  return (
+    <div className={styles.field}>
+      <label htmlFor={name}>
+        {label} {optional && <span>(optional)</span>}
+      </label>
+      <Control
+        id={name}
+        name={name}
+        required={!optional}
+        rows={multiline ? 4 : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${name}-error` : undefined}
+        {...rest}
+        {...inputProps}
+      />
+      {error && (
+        <p className={styles.error} id={`${name}-error`} role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export const Contact = () => {
-  const errorRef = useRef();
   const name = useFormInput('');
   const email = useFormInput('');
   const message = useFormInput('');
-  const initDelay = tokens.base.durationS;
   const actionData = useActionData();
   const { state } = useNavigation();
   const sending = state === 'submitting';
+  const errors = (!sending && actionData?.errors) || {};
 
   return (
-    <Section className={styles.contact}>
-      <Transition unmount in={!actionData?.success} timeout={1600}>
-        {({ status, nodeRef }) => (
-          <Form
-            viewTransition
-            className={styles.form}
-            method="post"
-            ref={nodeRef}
-          >
-            <Heading
-              className={styles.title}
-              data-status={status}
-              level={3}
-              as="h1"
-              style={getDelay(tokens.base.durationXS, initDelay, 0.3)}
-            >
-              <DecoderText text="Say hello" start={status !== 'exited'} delay={300} />
-            </Heading>
-            <Divider
-              className={styles.divider}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS, initDelay, 0.4)}
-            />
-            <div className={styles.chatCta}>
-              <Text secondary as="p">Prefer to talk?</Text>
-              <Text as="p">Book a quick chat to discuss code, projects, or just say hello.</Text>
-              <Button secondary iconHoverShift icon="chevron-right" href={config.cal}>
-                Book a quick chat
-              </Button>
-            </div>
-            {/* Hidden honeypot field to identify bots */}
-            <Input
-              className={styles.botkiller}
-              label="Company"
+    <Shell title="Contact" subtitle="Send a message or just say hello." backTo="/">
+      {actionData?.success ? (
+        <div className={styles.complete} role="status">
+          <span className={styles.completeIcon}>
+            <UiIcon name="check" size={20} />
+          </span>
+          <h2>Message Sent</h2>
+          <p>I’ll get back to you within a couple days, sit tight</p>
+          <ActionLink href="/" icon="arrow-left">
+            Back to homepage
+          </ActionLink>
+        </div>
+      ) : (
+        <Form className={styles.form} method="post">
+          {/* Hidden honeypot field to identify bots */}
+          <div className={styles.botkiller} aria-hidden="true">
+            <label htmlFor="company">Company</label>
+            <input
+              id="company"
               name="company"
-              maxLength={MAX_EMAIL_LENGTH}
-            />
-            <Input
-              required
-              className={styles.input}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS, initDelay)}
-              autoComplete="name"
-              label="Your name"
-              type="text"
-              name="name"
-              maxLength={MAX_NAME_LENGTH}
-              {...name}
-            />
-            <Input
-              className={styles.input}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS, initDelay)}
-              autoComplete="email"
-              label="Your email"
-              type="email"
-              name="email"
-              maxLength={MAX_EMAIL_LENGTH}
-              {...email}
-            />
-            <Input
-              required
-              multiline
-              className={styles.input}
-              data-status={status}
-              style={getDelay(tokens.base.durationS, initDelay)}
+              tabIndex={-1}
               autoComplete="off"
-              label="Message"
-              name="message"
-              maxLength={MAX_MESSAGE_LENGTH}
-              {...message}
+              maxLength={MAX_EMAIL_LENGTH}
             />
-            <Transition
-              unmount
-              in={!sending && actionData?.errors}
-              timeout={msToNum(tokens.base.durationM)}
-            >
-              {({ status: errorStatus, nodeRef }) => (
-                <div
-                  className={styles.formError}
-                  ref={nodeRef}
-                  data-status={errorStatus}
-                  style={cssProps({
-                    height: errorStatus ? errorRef.current?.offsetHeight : 0,
-                  })}
-                >
-                  <div className={styles.formErrorContent} ref={errorRef}>
-                    <div className={styles.formErrorMessage}>
-                      <Icon className={styles.formErrorIcon} icon="error" />
-                      <div>
-                        {Object.entries(actionData?.errors || {}).map(([field, error]) => (
-                          <div key={field}>{error}</div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </Transition>
-            <Button
-              className={styles.button}
-              data-status={status}
-              data-sending={sending}
-              style={getDelay(tokens.base.durationM, initDelay)}
-              disabled={sending}
-              loading={sending}
-              loadingText="Sending..."
-              icon="send"
-              type="submit"
-            >
-              Send message
-            </Button>
-          </Form>
-        )}
-      </Transition>
-      <Transition unmount in={actionData?.success}>
-        {({ status, nodeRef }) => (
-          <div className={styles.complete} aria-live="polite" ref={nodeRef}>
-            <Heading
-              level={3}
-              as="h3"
-              className={styles.completeTitle}
-              data-status={status}
-            >
-              Message Sent
-            </Heading>
-            <Text
-              size="l"
-              as="p"
-              className={styles.completeText}
-              data-status={status}
-              style={getDelay(tokens.base.durationXS)}
-            >
-              I’ll get back to you within a couple days, sit tight
-            </Text>
-            <Button
-              secondary
-              iconHoverShift
-              className={styles.completeButton}
-              data-status={status}
-              style={getDelay(tokens.base.durationM)}
-              href="/"
-              icon="chevron-right"
-            >
-              Back to homepage
-            </Button>
           </div>
-        )}
-      </Transition>
-      <Footer className={styles.footer} />
-    </Section>
+          <Field
+            label="Your name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            placeholder="Your full name"
+            maxLength={MAX_NAME_LENGTH}
+            field={name}
+            serverError={errors.name}
+          />
+          <Field
+            optional
+            label="Your email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            maxLength={MAX_EMAIL_LENGTH}
+            field={email}
+            serverError={errors.email}
+          />
+          <Field
+            multiline
+            label="Message"
+            name="message"
+            autoComplete="off"
+            placeholder="What would you like to talk about?"
+            maxLength={MAX_MESSAGE_LENGTH}
+            field={message}
+            serverError={errors.message}
+          />
+          {errors.general && (
+            <p className={styles.generalError} role="alert">
+              {errors.general}
+            </p>
+          )}
+          <div className={styles.submit}>
+            <button className={ui.action} data-primary="true" type="submit" disabled={sending}>
+              <UiIcon name="send" size={15} />
+              {sending ? 'Sending...' : 'Send message'}
+            </button>
+          </div>
+        </Form>
+      )}
+      <div className={styles.chat}>
+        <p>
+          <strong>Prefer to talk?</strong> Book a quick chat to discuss code, projects, or
+          just say hello.
+        </p>
+        <div className={ui.actions}>
+          <ActionLink href={config.cal} icon="calendar">
+            Book a quick chat
+          </ActionLink>
+          <ActionLink href={`mailto:${config.email}`} icon="mail">
+            Email
+          </ActionLink>
+        </div>
+      </div>
+    </Shell>
   );
 };
-
-function getDelay(delayMs, offset = numToMs(0), multiplier = 1) {
-  const numDelay = msToNum(delayMs) * multiplier;
-  return cssProps({ delay: numToMs((msToNum(offset) + numDelay).toFixed(0)) });
-}

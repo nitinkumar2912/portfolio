@@ -6,17 +6,15 @@ import {
   ScrollRestoration,
   useFetcher,
   useLoaderData,
-  useNavigation,
   useRouteError,
 } from '@remix-run/react';
 import { createPortfolioSessionStorage, json } from '~/utils/server-runtime.server';
 import { ThemeProvider, themeStyles } from '~/components/theme-provider';
-import GothamBook from '~/assets/fonts/gotham-book.woff2';
-import GothamMedium from '~/assets/fonts/gotham-medium.woff2';
+import Geist from '~/assets/fonts/geist.woff2';
 import { useEffect } from 'react';
 import { Error } from '~/layouts/error';
 import { VisuallyHidden } from '~/components/visually-hidden';
-import { Navbar } from '~/layouts/navbar';
+import { PageLoader } from '~/components/page-loader';
 import { Progress } from '~/components/progress';
 import config from '~/config.json';
 import styles from './root.module.css';
@@ -26,14 +24,7 @@ import './global.module.css';
 export const links = () => [
   {
     rel: 'preload',
-    href: GothamMedium,
-    as: 'font',
-    type: 'font/woff2',
-    crossOrigin: '',
-  },
-  {
-    rel: 'preload',
-    href: GothamBook,
+    href: Geist,
     as: 'font',
     type: 'font/woff2',
     crossOrigin: '',
@@ -73,7 +64,6 @@ export const loader = async ({ request }) => {
 export default function App() {
   let { canonicalUrl, theme } = useLoaderData();
   const fetcher = useFetcher();
-  const { state } = useNavigation();
 
   if (fetcher.formData?.has('theme')) {
     theme = fetcher.formData.get('theme');
@@ -99,7 +89,7 @@ export default function App() {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         {/* Theme color doesn't support oklch so I'm hard coding these hexes for now */}
-        <meta name="theme-color" content={theme === 'dark' ? '#111' : '#F2F2F2'} />
+        <meta name="theme-color" content={theme === 'dark' ? '#000' : '#fff'} />
         <meta
           name="color-scheme"
           content={theme === 'light' ? 'light dark' : 'dark light'}
@@ -111,17 +101,12 @@ export default function App() {
       </head>
       <body data-theme={theme}>
         <ThemeProvider theme={theme} toggleTheme={toggleTheme}>
+          <PageLoader />
           <Progress />
           <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
             Skip to main content
           </VisuallyHidden>
-          <Navbar />
-          <main
-            id="main-content"
-            className={styles.container}
-            tabIndex={-1}
-            data-loading={state === 'loading'}
-          >
+          <main id="main-content" className={styles.container} tabIndex={-1}>
             <Outlet />
           </main>
         </ThemeProvider>
@@ -140,7 +125,7 @@ export function ErrorBoundary() {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#111" />
+        <meta name="theme-color" content="#000" />
         <meta name="color-scheme" content="dark light" />
         <style dangerouslySetInnerHTML={{ __html: themeStyles }} />
         <Meta />

@@ -1,6 +1,6 @@
 import jobTrackrScreenshot from '~/assets/portfolio/jobtrackr.png';
-import { Footer } from '~/components/footer';
-import { ProjectBackground, ProjectContainer, ProjectHeader, ProjectImage, ProjectSection, ProjectSectionContent, ProjectSectionHeading, ProjectSectionText, ProjectTextRow } from '~/layouts/project';
+import { getProject } from '~/data/portfolio';
+import { ProjectPage } from '~/layouts/project';
 import { baseMeta } from '~/utils/meta';
 
 const title = 'JobTrackr';
@@ -12,66 +12,26 @@ const roles = [
 
 export const meta = () => baseMeta({ title, description, prefix: 'Projects' });
 
+const details = [
+  {
+    heading: 'One place for the job search',
+    text: 'Applications often end up spread across spreadsheets, inboxes, and saved links. JobTrackr brings them into a drag-and-drop Kanban board, with recruiter and salary details, interview notes, task checklists, an activity timeline, and reminders for the next follow-up.',
+  },
+  {
+    heading: 'From application to analytics',
+    text: 'JWT authentication protects each account. MongoDB Atlas stores the application data, while an Express API serves the React client. Recharts dashboards show status distribution, sources, monthly trends, and offers against rejections. Applications can be searched, filtered, sorted, and exported to CSV.',
+  },
+];
+
 export function JobTrackr() {
   return (
-    <>
-      <ProjectContainer>
-        <ProjectBackground
-          src={jobTrackrScreenshot}
-          srcSet={`${jobTrackrScreenshot} 3398w`}
-          width={3398}
-          height={1872}
-          placeholder={jobTrackrScreenshot}
-          opacity={0.86}
-        />
-        <ProjectHeader
-          title={title}
-          description={description}
-          linkLabel="Open live app"
-          url="https://job-tracker-client-murex.vercel.app"
-          githubUrl="https://github.com/nitinkumar2912/JobTracker"
-          roles={roles}
-        />
-        <ProjectSection padding="top">
-          <ProjectSectionContent>
-            <ProjectImage
-              srcSet={`${jobTrackrScreenshot} 3398w`}
-              width={3398}
-              height={1872}
-              placeholder={jobTrackrScreenshot}
-              alt="JobTrackr dashboard with application pipeline and analytics."
-              sizes="100vw"
-            />
-          </ProjectSectionContent>
-        </ProjectSection>
-        <ProjectSection>
-          <ProjectSectionContent>
-            <ProjectTextRow>
-              <ProjectSectionHeading>One place for the job search</ProjectSectionHeading>
-              <ProjectSectionText>
-                Applications often end up spread across spreadsheets, inboxes, and saved
-                links. JobTrackr brings them into a Kanban pipeline, with recruiter
-                tracking, interview notes, activity history, and reminders for the next
-                follow-up.
-              </ProjectSectionText>
-            </ProjectTextRow>
-          </ProjectSectionContent>
-        </ProjectSection>
-        <ProjectSection light>
-          <ProjectSectionContent>
-            <ProjectTextRow>
-              <ProjectSectionHeading>From application to analytics</ProjectSectionHeading>
-              <ProjectSectionText>
-                JWT authentication protects each account. MongoDB Atlas stores the
-                application data, while an Express API serves the React client. A
-                dashboard summarizes the pipeline so users can review progress alongside
-                their active applications.
-              </ProjectSectionText>
-            </ProjectTextRow>
-          </ProjectSectionContent>
-        </ProjectSection>
-      </ProjectContainer>
-      <Footer />
-    </>
+    <ProjectPage
+      project={getProject('jobtrackr')}
+      description={description}
+      roles={roles}
+      image={jobTrackrScreenshot}
+      imageSize={[3398, 1872]}
+      details={details}
+    />
   );
 }

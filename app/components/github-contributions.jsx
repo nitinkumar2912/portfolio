@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import config from '~/config.json';
+import { SectionTitle } from '~/layouts/shell';
 import styles from './github-contributions.module.css';
 
 const refreshInterval = 5 * 60 * 1000;
@@ -99,7 +100,11 @@ export function GithubContributions() {
   const year = data?.year ?? new Date().getFullYear();
 
   return (
-    <div className={styles.calendar}>
+    <>
+      <SectionTitle note={data ? `${total} contributions in ${year}` : null}>
+        GitHub Activity
+      </SectionTitle>
+      <div className={styles.calendar}>
       {isLoading ? (
         <p className={styles.status} role="status">Loading GitHub contributions…</p>
       ) : error && !data ? (
@@ -121,14 +126,14 @@ export function GithubContributions() {
             <div className={styles.calendarContent}>
               <div className={styles.months} aria-hidden="true">
                 {monthLabels.map(month => (
-                  <span key={`${month.label}-${month.column}`} style={{ left: `${(month.column - 1) * 16}px` }}>
+                  <span key={`${month.label}-${month.column}`} style={{ left: `calc(${month.column - 1} * (var(--cell) + 2px))` }}>
                     {month.label}
                   </span>
                 ))}
               </div>
               <div
                 className={styles.grid}
-                style={{ gridTemplateColumns: `repeat(${columnCount}, 12px)` }}
+                style={{ gridTemplateColumns: `repeat(${columnCount}, var(--cell))` }}
                 aria-label={`${total} GitHub contributions in ${year}`}
               >
                 {contributions.map(day => {
@@ -151,7 +156,7 @@ export function GithubContributions() {
           </div>
           <div className={styles.calendarFooter}>
             <p>
-              <strong>{total}</strong> contributions in {year} on{' '}
+              View on{' '}
               <a href={`https://github.com/${config.github}`} target="_blank" rel="noopener noreferrer">GitHub</a>
               {updatedAt ? <span className={styles.updated}> · Updated {updatedAt}</span> : null}
             </p>
@@ -163,6 +168,7 @@ export function GithubContributions() {
           </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

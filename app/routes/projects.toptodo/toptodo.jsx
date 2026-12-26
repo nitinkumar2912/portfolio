@@ -1,6 +1,6 @@
-import topTodoScreenshot from '~/assets/portfolio/toptodo.png';
-import { Footer } from '~/components/footer';
-import { ProjectBackground, ProjectContainer, ProjectHeader, ProjectImage, ProjectSection, ProjectSectionContent, ProjectSectionHeading, ProjectSectionText, ProjectTextRow } from '~/layouts/project';
+import topTodoScreenshot from '~/assets/portfolio/toptodo.webp';
+import { getProject } from '~/data/portfolio';
+import { ProjectPage } from '~/layouts/project';
 import { baseMeta } from '~/utils/meta';
 
 const title = 'TopTodo';
@@ -10,64 +10,26 @@ const roles = ['JavaScript', 'HTML', 'CSS', 'Webpack', 'date-fns', 'localStorage
 
 export const meta = () => baseMeta({ title, description, prefix: 'Projects' });
 
+const details = [
+  {
+    heading: 'A clear place to start',
+    text: 'TopTodo keeps the task list focused while still making room for projects, due dates, and High, Medium, or Low priorities. Today, Tomorrow, and This week views collect tasks from every project. Tasks stay in local storage, so the app can be used without creating an account.',
+  },
+  {
+    heading: 'Small, reusable pieces',
+    text: 'The app is built with vanilla JavaScript and Webpack. Reusable modules organize the interface, date-fns supports due date scheduling, and saved tasks are turned back into class instances when the app loads. Separate Webpack configurations cover development and production.',
+  },
+];
+
 export function TopTodo() {
   return (
-    <>
-      <ProjectContainer>
-        <ProjectBackground
-          src={topTodoScreenshot}
-          srcSet={`${topTodoScreenshot} 3376w`}
-          width={3376}
-          height={1836}
-          placeholder={topTodoScreenshot}
-          opacity={0.86}
-        />
-        <ProjectHeader
-          title={title}
-          description={description}
-          linkLabel="Open live app"
-          url="https://nitinkumar2912.github.io/TopTodo/"
-          githubUrl="https://github.com/nitinkumar2912/TopTodo"
-          roles={roles}
-        />
-        <ProjectSection padding="top">
-          <ProjectSectionContent>
-            <ProjectImage
-              srcSet={`${topTodoScreenshot} 3376w`}
-              width={3376}
-              height={1836}
-              placeholder={topTodoScreenshot}
-              alt="TopTodo task manager showing its inbox and project navigation."
-              sizes="100vw"
-            />
-          </ProjectSectionContent>
-        </ProjectSection>
-        <ProjectSection>
-          <ProjectSectionContent>
-            <ProjectTextRow>
-              <ProjectSectionHeading>A clear place to start</ProjectSectionHeading>
-              <ProjectSectionText>
-                TopTodo keeps the task list focused while still making room for projects
-                and due dates. Tasks stay in local storage, so the app can be used without
-                creating an account.
-              </ProjectSectionText>
-            </ProjectTextRow>
-          </ProjectSectionContent>
-        </ProjectSection>
-        <ProjectSection light>
-          <ProjectSectionContent>
-            <ProjectTextRow>
-              <ProjectSectionHeading>Small, reusable pieces</ProjectSectionHeading>
-              <ProjectSectionText>
-                The app is built with vanilla JavaScript and Webpack. Reusable modules
-                organize the interface, date-fns supports due date scheduling, and browser
-                storage keeps task data available between visits.
-              </ProjectSectionText>
-            </ProjectTextRow>
-          </ProjectSectionContent>
-        </ProjectSection>
-      </ProjectContainer>
-      <Footer />
-    </>
+    <ProjectPage
+      project={getProject('toptodo')}
+      description={description}
+      roles={roles}
+      image={topTodoScreenshot}
+      imageSize={[2560, 1440]}
+      details={details}
+    />
   );
 }

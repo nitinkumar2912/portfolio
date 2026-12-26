@@ -1,3 +1,376 @@
-.home {
-  overflow-x: hidden;
+.about {
+  padding: 16px var(--ui-gutter) 24px;
+  color: var(--ui-body);
+}
+
+.about ul {
+  margin: 16px 0 18px;
+  padding-left: 26px;
+}
+
+.about li::marker {
+  color: var(--ui-muted);
+}
+
+.about li a,
+.about strong {
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.about li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.socialsLabel {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  color: var(--ui-muted);
+}
+
+.socialsLabel strong {
+  font-weight: 500;
+}
+
+/* Section index beside the column */
+.index {
+  position: fixed;
+  top: calc(var(--ui-banner) + 8px);
+  left: calc(50% + var(--ui-rail) / 2 + 20px);
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+@media (min-width: 1088px) {
+  .index {
+    display: flex;
+  }
+}
+
+.index p {
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ui-faint);
+}
+
+.index a {
+  position: relative;
+  padding: 5px 0 5px 12px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  color: var(--ui-faint);
+  transition: color 0.2s, padding 0.2s;
+}
+
+.index a:hover {
+  color: var(--ui-text);
+}
+
+.index a[aria-current] {
+  padding-left: 24px;
+  color: var(--ui-text);
+}
+
+.index a[aria-current]::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 12px;
+  height: 1px;
+  background: var(--ui-muted);
+}
+
+/* Projects */
+.projects {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.projects::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 50%;
+  width: 1px;
+  background: repeating-linear-gradient(var(--ui-rule) 0 2px, transparent 2px 6px);
+}
+
+.project,
+.more {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px;
+}
+
+.project:nth-child(-n + 2)::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: repeating-linear-gradient(to right, var(--ui-rule) 0 2px, transparent 2px 6px);
+}
+
+.preview {
+  position: relative;
+  height: 212px;
+  padding: 38px 16px 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 14px;
+  background: var(--ui-card);
+  overflow: hidden;
+}
+
+.preview img {
+  width: 100%;
+  height: 174px;
+  border: 1px solid var(--ui-border-strong);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  object-fit: cover;
+  object-position: top left;
+  transition: transform 0.3s ease;
+}
+
+.project:hover .preview img {
+  transform: translateY(-6px);
+}
+
+.pin {
+  position: absolute;
+  top: 8px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 6px;
+  color: var(--ui-muted);
+}
+
+.projectHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 6px;
+}
+
+.projectHeading h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Makes the whole card one link target */
+.cover {
+  color: inherit;
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 9px;
+  border: 1px solid var(--ui-border);
+  border-radius: 99px;
+  background: var(--ui-card);
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34c77b;
+}
+
+.project > p {
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+
+.projectFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.stack {
+  display: flex;
+  gap: 7px;
+  color: var(--ui-faint);
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ui-muted);
+}
+
+.project:hover .view {
+  color: var(--ui-text);
+}
+
+.more {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ui-muted);
+}
+
+.more p {
+  max-width: 20ch;
+}
+
+@media (max-width: 460px) {
+  .projects {
+    grid-template-columns: 1fr;
+  }
+
+  .projects::before {
+    display: none;
+  }
+
+  .project:nth-child(n)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: repeating-linear-gradient(to right, var(--ui-rule) 0 2px, transparent 2px 6px);
+  }
+
+  .preview {
+    height: 210px;
+  }
+
+  .preview img {
+    height: 172px;
+  }
+}
+
+/* Skills */
+.skillGroup + .skillGroup {
+  margin-top: 22px;
+}
+
+.skillGroup h3 {
+  margin-bottom: 8px;
+}
+
+/* Education */
+.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 20px var(--ui-gutter) 28px;
+}
+
+.cardBlock {
+  padding: 14px 16px;
+}
+
+.cardBlock + .cardBlock {
+  border-top: 1px dashed var(--ui-border-strong);
+}
+
+.cardBlock h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardBlock h4:not([class]) {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.cardBlock h4 + p {
+  margin-top: 2px;
+}
+
+.cardBlock p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ui-muted);
+}
+
+.foundations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  list-style: none;
+}
+
+.foundations li {
+  padding: 3px 10px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+@media (max-width: 460px) {
+  .cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Contact */
+.contact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 44px var(--ui-gutter) 0;
+  text-align: center;
+}
+
+.contact blockquote {
+  font-size: 18px;
+  font-style: italic;
+  color: var(--ui-body);
+}
+
+.contact p {
+  max-width: 40ch;
+  font-size: 14px;
+  color: var(--ui-muted);
+}
+
+.contact > div {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.contact footer {
+  margin-top: 28px;
+  font-family: var(--ui-mono);
+  font-size: 11px;
+  color: var(--ui-faint);
 }

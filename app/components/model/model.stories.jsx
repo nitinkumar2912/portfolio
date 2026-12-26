@@ -1,12 +1,12 @@
 import phoneTexture2Large from '~/assets/portfolio/jobtrackr-preview.png';
 import phoneTexture2Placeholder from '~/assets/portfolio/jobtrackr.png';
 import phoneTexture2 from '~/assets/portfolio/jobtrackr.png';
-import phoneTextureLarge from '~/assets/portfolio/toptodo-preview.png';
-import phoneTexturePlaceholder from '~/assets/portfolio/toptodo.png';
-import phoneTexture from '~/assets/portfolio/toptodo.png';
-import laptopTexture from '~/assets/portfolio/mingle-preview.png';
-import laptopTextureLarge from '~/assets/portfolio/mingle-preview.png';
-import laptopTexturePlaceholder from '~/assets/portfolio/mingle.png';
+import phoneTextureLarge from '~/assets/portfolio/toptodo-preview.webp';
+import phoneTexturePlaceholder from '~/assets/portfolio/toptodo.webp';
+import phoneTexture from '~/assets/portfolio/toptodo.webp';
+import laptopTexture from '~/assets/portfolio/mingle-preview.webp';
+import laptopTextureLarge from '~/assets/portfolio/mingle-preview.webp';
+import laptopTexturePlaceholder from '~/assets/portfolio/mingle.webp';
 import { Model } from '~/components/model';
 import { StoryContainer } from '../../../.storybook/story-container';
 import { deviceModels } from './device-models';
