@@ -10,6 +10,17 @@
   border-radius: 8px;
 }
 
+.video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 8px;
+  background: #000;
+}
+
 .intro p {
   margin: 18px 0;
   color: var(--ui-body);

@@ -1,5 +1,6 @@
 import mingleScreenshot from '~/assets/portfolio/mingle.webp';
 import chatScreenshot from '~/assets/portfolio/mingle-chat.webp';
+import promoVideo from '~/assets/portfolio/mingle-promo.mp4';
 import { getProject } from '~/data/portfolio';
 import { ProjectPage } from '~/layouts/project';
 import { baseMeta } from '~/utils/meta';
@@ -51,7 +52,8 @@ export function Mingle() {
       description={description}
       roles={roles}
       image={mingleScreenshot}
-      imageSize={[2160, 1350]}
+      imageSize={[1920, 1080]}
+      video={promoVideo}
       details={details}
     />
   );
