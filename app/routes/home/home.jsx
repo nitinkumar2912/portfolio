@@ -64,6 +64,7 @@ function ProjectCard({ project }) {
   return (
     <article className={styles.project}>
       <div className={styles.preview}>
+        <span className={styles.art} data-art={slug} aria-hidden="true" />
         <span className={styles.pin}>
           <UiIcon name="pin" size={13} />
         </span>

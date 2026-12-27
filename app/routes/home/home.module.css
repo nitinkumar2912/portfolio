@@ -136,15 +136,92 @@
   border-radius: 7px 7px 0 0;
   object-fit: cover;
   object-position: top left;
-  transition: transform 0.3s ease;
+  position: relative;
+  transform-origin: bottom;
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease-out;
 }
 
-.project:hover .preview img {
-  transform: translateY(-6px);
+/* Artwork that pops in behind the screenshot on hover */
+.art {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+
+.art[data-art='mingle'] {
+  background: repeating-radial-gradient(
+    circle at 50% 100%,
+    #f6efe2 0 21.5px,
+    #7c5cff 22px 43.5px,
+    #ff8fb8 44px 65.5px,
+    #2b1b6b 66px 87.5px,
+    #f6efe2 88px
+  );
+}
+
+.art[data-art='jobtrackr'] {
+  background: repeating-conic-gradient(
+    from 6deg at 50% 78%,
+    #f3e9d2 0 13.7deg,
+    #2563eb 14deg 25.7deg,
+    #f3e9d2 26deg 37.7deg,
+    #7cb5f5 38deg 47.7deg,
+    #14213d 48deg 55.7deg,
+    #eab040 56deg 63.7deg,
+    #f3e9d2 64deg 72deg
+  );
+}
+
+.art[data-art='toptodo'] {
+  background: repeating-linear-gradient(
+    -52deg,
+    #f8ecdc 0 25.5px,
+    #e4492f 26px 47.5px,
+    #f8ecdc 48px 57.5px,
+    #ffb067 58px 75.5px,
+    #57160f 76px 85.5px,
+    #f8ecdc 86px
+  );
+}
+
+@media (hover: hover) {
+  .project:hover .art {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+
+  .project:hover .preview img {
+    transform: scale(0.94);
+    box-shadow: 0 -8px 30px rgb(0 0 0 / 0.35);
+  }
+
+  .project:hover .pin {
+    border-color: rgb(0 0 0 / 0.35);
+    background: rgb(255 255 255 / 0.85);
+    color: #18181b;
+  }
+}
+
+.project:has(:focus-visible) .art {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project .art,
+  .project .preview img {
+    transform: none !important;
+    transition: none;
+  }
 }
 
 .pin {
   position: absolute;
+  z-index: 1;
   top: 8px;
   right: 16px;
   display: grid;

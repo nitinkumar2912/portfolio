@@ -1,128 +1,129 @@
+import { useEffect, useRef } from 'react';
 import styles from './banner.module.css';
 
-// Seeded so the server and client draw the same scene
-function createRandom(seed) {
-  let value = seed;
-  return () => {
-    value = (value * 16807) % 2147483647;
-    return value / 2147483647;
+const TAU = Math.PI * 2;
+const between = (min, max) => min + Math.random() * (max - min);
+
+// depth: 0 is far (small, slow, faint), 1 is close to the viewer
+function createPetal(width, height, anywhere) {
+  const depth = Math.random() ** 1.6;
+  return {
+    x: between(0, width * 1.25),
+    y: anywhere ? between(-10, height) : -14,
+    depth,
+    size: 2.5 + depth * 5,
+    fall: 9 + depth * 20,
+    drift: 14 + depth * 30,
+    sway: between(6, 18),
+    swayRate: between(0.5, 1.2),
+    phase: between(0, TAU),
+    angle: between(0, TAU),
+    spin: between(-1.3, 1.3),
+    flipRate: between(0.8, 2.2),
   };
 }
 
-const random = createRandom(2912);
-const round = value => Number(value.toFixed(1));
+/** Draws petals blowing across the banner. Returns a cleanup function. */
+function startPetals(canvas) {
+  const context = canvas.getContext('2d');
+  let width = 0;
+  let height = 0;
+  let petals = [];
+  let frame = 0;
+  let last = 0;
+  let time = 0;
 
-const stars = Array.from({ length: 60 }, () => ({
-  x: round(random() * 1000),
-  y: round(random() * 170),
-  r: round(0.8 + random() * 1.4),
-}));
-
-const horizon = x => 218 - 26 * Math.sin((x / 1000) * Math.PI * 0.9 + 0.5);
-
-const blooms = Array.from({ length: 330 }, () => {
-  const depth = random() ** 1.7;
-  const x = random() * 1000;
-  const top = horizon(x) + 6;
-  return {
-    x: round(x),
-    y: round(top + depth * (400 - top)),
-    r: round(1.3 + depth * 9),
+  const resize = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.round(Math.min(34, Math.max(16, width / 22)));
+    petals = Array.from({ length: count }, () => createPetal(width, height, true));
   };
-})
-  // Leave a clearing behind the clock
-  .filter(({ x, y }) => x < 600 || y < 318)
-  .sort((a, b) => a.y - b.y);
 
-const petals = Array.from({ length: 14 }, () => ({
-  left: `${round(random() * 100)}%`,
-  size: `${round(4 + random() * 5)}px`,
-  delay: `${round(random() * -14)}s`,
-  duration: `${round(8 + random() * 8)}s`,
-}));
+  const draw = now => {
+    // Cap the step so petals don't jump after the tab was in the background
+    const step = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    time += step;
+    const gust = 1 + 0.45 * Math.sin(time * 0.5) + 0.2 * Math.sin(time * 1.3);
+
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = getComputedStyle(canvas).color;
+
+    petals.forEach((petal, index) => {
+      petal.x -= petal.drift * gust * step;
+      petal.y += petal.fall * step;
+      petal.angle += petal.spin * step;
+
+      if (petal.y > height + 14 || petal.x < -30) {
+        petals[index] = createPetal(width, height, false);
+        return;
+      }
+
+      const { size, phase } = petal;
+      const flip = 0.25 + 0.75 * Math.abs(Math.cos(time * petal.flipRate + phase));
+
+      context.save();
+      context.globalAlpha = 0.4 + petal.depth * 0.5;
+      context.translate(
+        petal.x + Math.sin(time * petal.swayRate + phase) * petal.sway,
+        petal.y
+      );
+      context.rotate(petal.angle);
+      context.scale(flip, 1);
+      context.beginPath();
+      context.moveTo(0, -size);
+      context.bezierCurveTo(size * 0.9, -size * 0.5, size * 0.7, size * 0.7, 0, size);
+      context.bezierCurveTo(-size * 0.7, size * 0.7, -size * 0.9, -size * 0.5, 0, -size);
+      context.fill();
+      context.restore();
+    });
+
+    frame = requestAnimationFrame(draw);
+  };
+
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
+  const resizeObserver = new ResizeObserver(resize);
+  // Only animate while the banner is on screen
+  const visibilityObserver = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting && !frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    } else if (!entry.isIntersecting) {
+      stop();
+    }
+  });
+
+  resize();
+  resizeObserver.observe(canvas);
+  visibilityObserver.observe(canvas);
+
+  return () => {
+    stop();
+    resizeObserver.disconnect();
+    visibilityObserver.disconnect();
+  };
+}
 
 export function Banner() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return startPetals(canvasRef.current);
+  }, []);
+
   return (
     <div className={styles.banner} aria-hidden="true">
-      <svg
-        className={styles.scene}
-        viewBox="0 0 1000 400"
-        preserveAspectRatio="xMidYMax slice"
-      >
-        <defs>
-          <linearGradient id="banner-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className={styles.skyTop} />
-            <stop offset="1" className={styles.skyBottom} />
-          </linearGradient>
-          <linearGradient id="banner-field" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" className={styles.fieldTop} />
-            <stop offset="1" className={styles.fieldBottom} />
-          </linearGradient>
-          <radialGradient id="banner-glow">
-            <stop offset="0" className={styles.glowInner} />
-            <stop offset="1" className={styles.glowOuter} />
-          </radialGradient>
-        </defs>
-        <rect width="1000" height="400" fill="url(#banner-sky)" />
-        <g className={styles.stars}>
-          {stars.map((star, index) => (
-            <circle key={index} cx={star.x} cy={star.y} r={star.r} />
-          ))}
-        </g>
-        <circle cx="640" cy="92" r="130" fill="url(#banner-glow)" />
-        <circle cx="640" cy="92" r="34" className={styles.moon} />
-        <g className={styles.clouds}>
-          <path d="M-20 214c10-34 44-40 66-28 8-30 56-40 78-12 26-14 58 0 60 24 24-4 40 8 44 24z" />
-          <path d="M770 214c6-26 34-34 54-22 10-34 62-40 82-10 24-16 60-4 62 20 26-6 44 2 52 18z" />
-        </g>
-        <path
-          d="M0 206C160 178 420 172 620 194C780 210 900 214 1000 206V400H0Z"
-          fill="url(#banner-field)"
-        />
-        <g className={styles.blooms}>
-          {blooms.map((bloom, index) => (
-            <g key={index} transform={`translate(${bloom.x} ${bloom.y})`}>
-              <ellipse rx={bloom.r} ry={round(bloom.r * 0.62)} className={styles.petalBase} />
-              {bloom.r > 4 && (
-                <circle
-                  cy={round(bloom.r * -0.12)}
-                  r={round(bloom.r * 0.28)}
-                  className={styles.bloomCore}
-                />
-              )}
-            </g>
-          ))}
-        </g>
-        <g transform="translate(748 176) scale(1.35)">
-          <path
-            className={styles.scarf}
-            d="M42 49C22 44 8 58-16 48C-6 60 8 66 24 62C10 72-2 72-12 70C4 82 30 74 46 58Z"
-          />
-          <path
-            className={styles.figure}
-            d="M2 108C2 72 24 48 50 48C76 48 98 72 98 108C74 116 26 116 2 108Z"
-          />
-          <path
-            className={styles.figure}
-            d="M29 34C28 22 26 12 28 2C36 5 42 9 47 13H54C60 8 67 2 76-3C75 9 73 21 72 33C71 47 62 54 50 54C38 54 30 46 29 34Z"
-          />
-          <path className={styles.scarf} d="M33 46C42 53 58 53 67 46L69 54C58 62 42 62 31 54Z" />
-          <path className={styles.rim} d="M76-3C75 9 73 21 72 33M69 54C84 62 95 82 98 108" />
-        </g>
-      </svg>
-      {petals.map((petal, index) => (
-        <span
-          key={index}
-          className={styles.petal}
-          style={{
-            left: petal.left,
-            width: petal.size,
-            height: petal.size,
-            animationDelay: petal.delay,
-            animationDuration: petal.duration,
-          }}
-        />
-      ))}
+      <canvas ref={canvasRef} className={styles.petals} />
     </div>
   );
 }
